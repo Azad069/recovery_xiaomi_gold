@@ -2,7 +2,7 @@ diff --git a/aeraui/features/root/root_manager.cpp b/aeraui/features/root/root_m
 index 8f19ca3..70b4b27 100644
 --- a/aeraui/features/root/root_manager.cpp
 +++ b/aeraui/features/root/root_manager.cpp
-@@ -1106,8 +1106,47 @@ bool InstallManager(Provider provider, Progress &progress) {
+@@ -1106,8 +1106,46 @@ bool InstallManager(Provider provider, Progress &progress) {
    return true;
  }
  
@@ -35,13 +35,12 @@ index 8f19ca3..70b4b27 100644
 +
 +std::string TargetPartitionForSlot(const std::string &slot) {
 +  const std::string s = slot == "b" ? "b" : "a";
-+  if (access((std::string("/dev/block/by-name/init_boot_") + s).c_str(), R_OK | W_OK) == 0)
-+    return "init_boot";
 +  const std::string boot_block = std::string("/dev/block/by-name/boot_") + s;
 +  if (access(boot_block.c_str(), R_OK | W_OK) == 0 && BootImageHasRamdisk(boot_block))
 +    return "boot";
-+  if (access((std::string("/dev/block/by-name/vendor_boot_") + s).c_str(), R_OK | W_OK) == 0)
-+    return "vendor_boot";
++  const std::string init_boot_block = std::string("/dev/block/by-name/init_boot_") + s;
++  if (access(init_boot_block.c_str(), R_OK | W_OK) == 0 && BootImageHasRamdisk(init_boot_block))
++    return "init_boot";
 +  return "boot";
 +}
 +
