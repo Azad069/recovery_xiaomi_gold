@@ -18,7 +18,7 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
       SYNC_URL: "https://github.com/AERA-Recovery/android_manifest.git"
       MANIFEST_BRANCH: "aera-16.0"
-      DEVICE_TREE_URL: "https://github.com/ayusc/recovery_xiaomi_gold"
+      DEVICE_TREE_URL: "${{ github.server_url }}/${{ github.repository }}"
       DEVICE_TREE_BRANCH: "main"
       DEVICE_PATH: "device/xiaomi/gold"
       LUNCH_PRODUCT: "aera_gold-bp2a"
