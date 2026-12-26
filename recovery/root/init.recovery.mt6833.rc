@@ -222,3 +222,25 @@ on boot
     setprop sys.usb.config none
     setprop sys.usb.config adb
 
+    # Load CPU DVFS & PPM modules for full 2.4GHz clock speed
+    insmod /vendor_dlkm/lib/modules/mtk_dynamic_loading_throttling.ko
+    insmod /vendor_dlkm/lib/modules/mtk_mdpm_v1.ko
+    insmod /vendor_dlkm/lib/modules/mtk_pbm.ko
+    insmod /vendor_dlkm/lib/modules/mtk_battery_oc_throttling.ko
+    insmod /vendor_dlkm/lib/modules/mtk_low_battery_throttling.ko
+    insmod /vendor_dlkm/lib/modules/mtk_ppm_v3.ko
+    insmod /vendor_dlkm/lib/modules/CPU_DVFS.ko
+
+    # Load GPU & GED modules
+    insmod /vendor_dlkm/lib/modules/mtk_gpufreq_wrapper_legacy.ko
+    insmod /vendor_dlkm/lib/modules/mtk_gpufreq_mt6833.ko
+    insmod /vendor_dlkm/lib/modules/mtk_gpu_qos.ko
+    insmod /vendor_dlkm/lib/modules/ged.ko
+    insmod /vendor_dlkm/lib/modules/mali_kbase_mt6833_r49.ko
+
+    # Set CPU governor to performance for smooth 120Hz UI
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_governor performance
+
+    # Enable Goodix THP touch smoothing
+    write /sys/class/touch/touch_dev/touch_thp_smooth 1
