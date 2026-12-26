@@ -52,6 +52,35 @@ lunch aera_gold-bp2a-eng
 mka recoveryimage vendorbootimage -j$(nproc --all)
 ```
 
+## ROM Compatibility
+
+> [!WARNING]
+> This build ships prebuilt ramdisks taken from one specific ROM.
+> Tested ROM: RisingOS 9 (Android 17, kernel 6.6.143-android15-8).
+> Other ROMs are untested and may bootloop or crash the display service.
+> Keep your ROM's original `vendor_boot.img` before flashing.
+
+### Flashing
+
+    fastboot flash vendor_boot_a vendor_boot.img
+    fastboot flash vendor_boot_b vendor_boot.img
+    fastboot reboot
+
+The image is not root patched. To get root, patch `vendor_boot`
+from the recovery Root Manager.
+
+If the device does not boot, flash your original `vendor_boot.img`
+to both slots from fastboot.
+
+### Building for another ROM
+
+Replace the files in `prebuilt/stock/` with the ones from that ROM's
+`vendor_boot.img`, then rebuild:
+
+- `platform.lz4`: the unnamed vendor ramdisk (kernel modules)
+- `init_boot.lz4`: the `init_boot` vendor ramdisk, without root patches
+
+
 ## Flashing Instructions
 
 Since this device uses a Virtual A/B partition layout with recovery stored inside `vendor_boot`:
