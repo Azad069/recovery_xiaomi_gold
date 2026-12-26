@@ -326,6 +326,14 @@ jobs:
         if: always()
         run: bash "$RESOURCES_SH" post-build
 
+      - name: Repack vendor_boot with ROM ramdisks
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y python3-lz4
+          dt="$SRC_DIR/$DEVICE_PATH"
+          /usr/bin/python3 "$dt/tools/repack_vendor_boot.py" "$PRODUCT_OUT/vendor_boot.img" "$RUNNER_TEMP/vendor_boot.img"
+          cp -f "$RUNNER_TEMP/vendor_boot.img" "$PRODUCT_OUT/vendor_boot.img"
+
       - name: Collect outputs and release notes
         run: |
           set -euo pipefail
