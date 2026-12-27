@@ -89,3 +89,7 @@ Since this device uses a Virtual A/B partition layout with recovery stored insid
 fastboot flash vendor_boot out/target/product/gold/vendor_boot.img
 fastboot reboot recovery
 ```
+
+## Credits
+
+- Based on [xiaomi-gold-iron/aera_recovery_xiaomi_gold](https://github.com/xiaomi-gold-iron/aera_recovery_xiaomi_gold) by Ayus
