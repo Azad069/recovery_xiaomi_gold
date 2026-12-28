@@ -28,8 +28,10 @@ insmod() { load_mod "$1"; }
 
 # 2. Ensure DLKM partitions and NVRAM directories are mounted
 mkdir -p /system_dlkm /vendor_dlkm /mnt/vendor/nvdata /mnt/vendor/nvcfg /nvdata /nvcfg /data/nvram 2>/dev/null
-mount -t erofs -o ro /dev/block/mapper/system_dlkm /system_dlkm 2>/dev/null || mount -t erofs -o ro /dev/block/dm-5 /system_dlkm 2>/dev/null
-mount -t erofs -o ro /dev/block/mapper/vendor_dlkm /vendor_dlkm 2>/dev/null || mount -t erofs -o ro /dev/block/dm-8 /vendor_dlkm 2>/dev/null
+slot=$(getprop ro.boot.slot_suffix)
+mount -t erofs -o ro /dev/block/mapper/system_dlkm$slot /system_dlkm 2>/dev/null
+mount -t erofs -o ro /dev/block/mapper/vendor_dlkm$slot /vendor_dlkm 2>/dev/null
+command insmod "$(find /system_dlkm -name rfkill.ko | head -n 1)" 2>/dev/null
 mount -t ext4 -o ro /dev/block/by-name/nvdata /mnt/vendor/nvdata 2>/dev/null
 mount -t ext4 -o ro /dev/block/by-name/nvcfg /mnt/vendor/nvcfg 2>/dev/null
 mount --bind /mnt/vendor/nvdata /nvdata 2>/dev/null
