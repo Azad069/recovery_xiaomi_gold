@@ -10,6 +10,32 @@ echo peripheral > /sys/devices/platform/11200000.usb0/mode 2>/dev/null
 
 moddir=/lib/modules
 
+# Load a module and its dependencies from whichever partition has a copy that
+# matches the running kernel. The arguments of insmod below only need the file name.
+load_mod() {
+    local n=${1##*/} d f dep
+    for d in /lib/modules /vendor_dlkm/lib/modules /system_dlkm/lib/modules; do
+        f=$d/$n
+        [ -f "$f" ] || continue
+        for dep in $(grep -E -m1 "(^|/)$n:" "$d/modules.dep" 2>/dev/null | cut -d: -f2-); do
+            load_mod "$dep"
+        done
+        command insmod "$f" 2>/dev/null && return 0
+    done
+    return 1
+}
+insmod() { load_mod "$1"; }
+
+# 2. Ensure DLKM partitions and NVRAM directories are mounted
+mkdir -p /system_dlkm /vendor_dlkm /mnt/vendor/nvdata /mnt/vendor/nvcfg /nvdata /nvcfg /data/nvram 2>/dev/null
+mount -t erofs -o ro /dev/block/mapper/system_dlkm /system_dlkm 2>/dev/null || mount -t erofs -o ro /dev/block/dm-5 /system_dlkm 2>/dev/null
+mount -t erofs -o ro /dev/block/mapper/vendor_dlkm /vendor_dlkm 2>/dev/null || mount -t erofs -o ro /dev/block/dm-8 /vendor_dlkm 2>/dev/null
+mount -t ext4 -o ro /dev/block/by-name/nvdata /mnt/vendor/nvdata 2>/dev/null
+mount -t ext4 -o ro /dev/block/by-name/nvcfg /mnt/vendor/nvcfg 2>/dev/null
+mount --bind /mnt/vendor/nvdata /nvdata 2>/dev/null
+mount --bind /mnt/vendor/nvcfg /nvcfg 2>/dev/null
+mount --bind /mnt/vendor/nvdata /data/nvram 2>/dev/null
+
 # 1. Flashlight & LED Drivers (in strict dependency order)
 insmod $moddir/mt6360-core.ko 2>/dev/null
 insmod $moddir/mt6360-regulator.ko 2>/dev/null
@@ -28,16 +54,6 @@ chmod 0666 /sys/class/leds/mt6360_flash_ch1/brightness 2>/dev/null
 chmod 0666 /sys/class/leds/mt6360_flash_ch2/brightness 2>/dev/null
 chown system system /sys/class/leds/mt6360_flash_ch1/brightness 2>/dev/null
 chown system system /sys/class/leds/mt6360_flash_ch2/brightness 2>/dev/null
-
-# 2. Ensure DLKM partitions and NVRAM directories are mounted
-mkdir -p /system_dlkm /vendor_dlkm /mnt/vendor/nvdata /mnt/vendor/nvcfg /nvdata /nvcfg /data/nvram 2>/dev/null
-mount -t erofs -o ro /dev/block/mapper/system_dlkm /system_dlkm 2>/dev/null || mount -t erofs -o ro /dev/block/dm-5 /system_dlkm 2>/dev/null
-mount -t erofs -o ro /dev/block/mapper/vendor_dlkm /vendor_dlkm 2>/dev/null || mount -t erofs -o ro /dev/block/dm-8 /vendor_dlkm 2>/dev/null
-mount -t ext4 -o ro /dev/block/by-name/nvdata /mnt/vendor/nvdata 2>/dev/null
-mount -t ext4 -o ro /dev/block/by-name/nvcfg /mnt/vendor/nvcfg 2>/dev/null
-mount --bind /mnt/vendor/nvdata /nvdata 2>/dev/null
-mount --bind /mnt/vendor/nvcfg /nvcfg 2>/dev/null
-mount --bind /mnt/vendor/nvdata /data/nvram 2>/dev/null
 
 # 3. Wi-Fi & WMT Connectivity Module Dependencies (in strict dependency order)
 insmod $moddir/aee_aed.ko 2>/dev/null
