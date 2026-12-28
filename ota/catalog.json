@@ -4,13 +4,13 @@
     "gold": {
       "version": "R1.0",
       "build_type": "Beta",
-      "build_time": 1798302530,
+      "build_time": 1798469044,
       "filename": "aera-gold-ota.zip",
-      "size": 57359457,
-      "sha256": "544574c38a2c4dfab1432eee513c03c4f4d70835aff0eb577d4b368527c0f21f",
-      "url": "https://github.com/Azad069/recovery_xiaomi_gold/releases/download/aera-gold-20261226-10/aera-gold-ota.zip",
+      "size": 57359515,
+      "sha256": "2d62775cbb7c0090f8af93f998aac3098430f22567411d6369b0c191119977f8",
+      "url": "https://github.com/Azad069/recovery_xiaomi_gold/releases/download/aera-gold-20261228-11/aera-gold-ota.zip",
       "changelog": [
-        "Automated release aera-gold-20261226-10"
+        "Automated release aera-gold-20261228-11"
       ]
     }
   }
