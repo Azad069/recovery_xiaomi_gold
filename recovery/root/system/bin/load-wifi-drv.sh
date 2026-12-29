@@ -269,6 +269,11 @@ for p in /sys/devices/system/cpu/cpufreq/policy*; do
         echo schedutil > "$p/scaling_governor" 2>/dev/null
         echo 500 > "$p/schedutil/rate_limit_us" 2>/dev/null
         cat "$p/cpuinfo_max_freq" > "$p/scaling_max_freq" 2>/dev/null
+        # schedutil alone ramps up too slowly for a smooth UI, so keep a floor
+        case "$p" in
+            */policy0) echo 1500000 > "$p/scaling_min_freq" 2>/dev/null ;;
+            */policy6) echo 1600000 > "$p/scaling_min_freq" 2>/dev/null ;;
+        esac
     fi
 done
 if [ -w /sys/class/devfreq/mtk-dvfsrc-devfreq/userspace/set_freq ]; then
