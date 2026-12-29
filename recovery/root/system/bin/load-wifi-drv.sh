@@ -29,8 +29,15 @@ insmod() { load_mod "$1"; }
 # 2. Ensure DLKM partitions and NVRAM directories are mounted
 mkdir -p /system_dlkm /vendor_dlkm /mnt/vendor/nvdata /mnt/vendor/nvcfg /nvdata /nvcfg /data/nvram 2>/dev/null
 slot=$(getprop ro.boot.slot_suffix)
-mount -t erofs -o ro /dev/block/mapper/system_dlkm$slot /system_dlkm 2>/dev/null
-mount -t erofs -o ro /dev/block/mapper/vendor_dlkm$slot /vendor_dlkm 2>/dev/null
+# This service starts before the logical partitions are ready, so keep trying
+# for up to 60 seconds. /tmp/load-wifi-drv.log records how long it took.
+for i in $(seq 1 120); do
+    [ -d /system_dlkm/lib/modules ] || mount -t erofs -o ro /dev/block/mapper/system_dlkm$slot /system_dlkm 2>/dev/null
+    [ -d /vendor_dlkm/lib/modules ] || mount -t erofs -o ro /dev/block/mapper/vendor_dlkm$slot /vendor_dlkm 2>/dev/null
+    [ -d /system_dlkm/lib/modules ] && [ -d /vendor_dlkm/lib/modules ] && break
+    sleep 0.5
+done
+echo "dlkm wait: $i tries, slot=$slot, vendor_dlkm=$(ls /vendor_dlkm/lib/modules 2>/dev/null | wc -l) files" >> /tmp/load-wifi-drv.log
 command insmod "$(find /system_dlkm -name rfkill.ko | head -n 1)" 2>/dev/null
 mount -t ext4 -o ro /dev/block/by-name/nvdata /mnt/vendor/nvdata 2>/dev/null
 mount -t ext4 -o ro /dev/block/by-name/nvcfg /mnt/vendor/nvcfg 2>/dev/null
